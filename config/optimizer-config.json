@@ -1,0 +1,171 @@
+{
+  "$schema": "./optimizer-config.schema.json",
+  "version": "1.0.0",
+  "description": "Configurações do Otimizador de Campanhas Revcontent",
+
+  "model": {
+    "provider": "openai",
+    "model_id": "gpt-5-mini",
+    "reasoning_levels": {
+      "hourly_analysis": "low",
+      "four_hour_report": "medium",
+      "anomaly_detection": "medium",
+      "critical_decision": "medium"
+    },
+    "max_tokens_output": 4000,
+    "temperature": 0.3
+  },
+
+  "campaign": {
+    "platform": "revcontent",
+    "cpa_target": {
+      "min": 120.00,
+      "max": 140.00,
+      "ideal": 130.00
+    },
+    "currency": "USD",
+    "timezone": "America/Sao_Paulo"
+  },
+
+  "thresholds": {
+    "site_rules": {
+      "pause_no_conversion": {
+        "min_spend": 280.00,
+        "min_conversions": 0,
+        "action": "pause",
+        "description": "Pausar site se spend > 2x CPA-alvo sem conversão"
+      },
+      "blacklist_fake_traffic": {
+        "min_ctr": 0.5,
+        "max_cvr": 0,
+        "min_spend": 200.00,
+        "action": "blacklist",
+        "description": "Blacklist se CTR alto mas CVR zero (tráfego fake)"
+      },
+      "increase_bid_good_performance": {
+        "max_cpa_percent_of_target": 80,
+        "min_conversions": 3,
+        "bid_adjustment": "+15%",
+        "action": "increase_bid",
+        "description": "Aumentar bid se CPA < 80% do alvo com 3+ conv"
+      },
+      "decrease_bid_above_target": {
+        "min_cpa_percent_of_target": 100,
+        "max_cpa_percent_of_target": 150,
+        "bid_adjustment": "-10%",
+        "action": "decrease_bid",
+        "description": "Reduzir bid se CPA entre 100-150% do alvo"
+      },
+      "pause_high_cpa": {
+        "min_cpa_percent_of_target": 150,
+        "min_conversions": 5,
+        "action": "pause",
+        "description": "Pausar se CPA > 150% do alvo após 5+ conversões"
+      }
+    },
+
+    "creative_rules": {
+      "pause_low_ctr": {
+        "max_ctr": 0.08,
+        "min_impressions": 10000,
+        "action": "pause",
+        "description": "Pausar criativo se CTR < 0.08% após 10k impressões"
+      },
+      "pause_no_conversion": {
+        "min_spend": 300.00,
+        "min_conversions": 0,
+        "action": "pause",
+        "description": "Pausar criativo se spend > $300 sem conversão"
+      },
+      "flag_winner": {
+        "min_cvr_multiplier": 1.5,
+        "min_conversions": 5,
+        "action": "flag_winner",
+        "description": "Marcar winner se CVR > 1.5x média com 5+ conv"
+      }
+    },
+
+    "temporal_rules": {
+      "identify_bad_hours": {
+        "min_cpa_percent_of_target": 150,
+        "min_consecutive_days": 3,
+        "action": "suggest_dayparting",
+        "description": "Identificar horários consistentemente ruins"
+      }
+    },
+
+    "device_rules": {
+      "adjust_by_device": {
+        "min_cpa_difference_percent": 30,
+        "action": "adjust_device_bid",
+        "description": "Ajustar bids se diferença de CPA > 30% entre devices"
+      }
+    }
+  },
+
+  "safety_limits": {
+    "max_bid_adjustment_per_hour": 20,
+    "max_sites_paused_per_hour": 5,
+    "max_creatives_paused_per_hour": 3,
+    "min_spend_before_site_pause": 50.00,
+    "min_spend_before_creative_pause": 100.00,
+    "min_conversions_for_positive_adjustment": 3,
+    "min_data_points_for_decision": 100
+  },
+
+  "scheduling": {
+    "hourly_analysis": {
+      "enabled": true,
+      "interval_minutes": 60,
+      "send_whatsapp": true,
+      "whatsapp_template": "hourly_summary"
+    },
+    "four_hour_report": {
+      "enabled": true,
+      "interval_hours": 4,
+      "send_whatsapp": true,
+      "whatsapp_template": "detailed_report"
+    },
+    "daily_report": {
+      "enabled": true,
+      "time": "23:59",
+      "send_whatsapp": true,
+      "whatsapp_template": "daily_summary"
+    }
+  },
+
+  "whatsapp": {
+    "provider": "evolution_api",
+    "instance_name": "optimizer-bot",
+    "recipient_number": "",
+    "templates": {
+      "hourly_summary": "whatsapp_hourly.md",
+      "detailed_report": "whatsapp_4h_report.md",
+      "daily_summary": "whatsapp_daily.md",
+      "alert": "whatsapp_alert.md"
+    },
+    "commands": {
+      "OK": "approve_all_suggestions",
+      "OK [n]": "approve_specific_suggestions",
+      "PAUSAR": "pause_campaign",
+      "RETOMAR": "resume_campaign",
+      "STATUS": "get_current_status",
+      "DETALHE [item]": "get_item_details",
+      "UNDO": "revert_last_action"
+    }
+  },
+
+  "alerts": {
+    "budget_warning_threshold": 70,
+    "cpa_warning_threshold": 130,
+    "cpa_critical_threshold": 150,
+    "no_conversion_hours_alert": 3,
+    "high_spend_no_conversion_alert": 500.00
+  },
+
+  "logging": {
+    "log_all_decisions": true,
+    "log_api_calls": true,
+    "retention_days": 90
+  }
+}
